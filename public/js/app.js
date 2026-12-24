@@ -85,6 +85,8 @@ function onPhaseEnd({ detail }) {
     if (auto) {
       toast('📚 Hết giờ nghỉ, phiên học mới đã bắt đầu! Cố lên nha 💪', 6000);
     } else {
+      // Đang mở trò chơi thì popup này phải xếp hàng, nên báo thêm một dòng ở góc
+      if (Popup.open) toast('📚 Hết giờ nghỉ rồi, quay lại học thôi nào!', 8000);
       Popup.show({
         emoji: '📚',
         title: 'Hết giờ nghỉ rồi nè',
@@ -168,6 +170,7 @@ async function syncServer() {
     Settings.apply(settings);
     Content.apply(items, written);
     if (firstTime) { Mailbox.init(); ChatDrawer.init(); Together.init(); }
+    Quiz.sync();
   } catch {
     if (!Api.online) {
       Mailbox.render();

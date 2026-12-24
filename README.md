@@ -16,6 +16,10 @@ public/              # Frontend (HTML/CSS/JS thuần)
   js/mailbox.js      # hộp thư, 60 giây kiểm tra thư mới một lần
   js/chat.js         # trò chuyện + phiếu hẹn (ngăn kéo bên phải / tab Trò chuyện ở /admin)
   js/together.js     # học cùng nhau: người kia đang học tới đâu, kế hoạch tối nay, tim cổ vũ
+  js/games.js        # góc giải trí: danh sách trò chơi, Hũ lời yêu, Hứng tim
+  js/memory.js       # Lật thẻ cặp đôi
+  js/quiz.js         # Hiểu nhau bao nhiêu? (mỗi người ra câu đố về mình, người kia đoán)
+  js/wheel.js        # Vòng quay hẹn hò (quay trúng thì gửi phiếu hẹn luôn)
   js/admin.js        # gửi thư, xem đã đọc chưa, sửa cài đặt và nội dung
   ...
 src/index.js         # Backend Worker: API /api/*
@@ -96,5 +100,10 @@ Nếu build báo lỗi:
 Thông báo hệ thống (khi em đang ở tab khác) chỉ chạy trên trình duyệt máy tính.
 Trên điện thoại, lời nhắc và thư mới hiện thành popup kèm chuông khi đang mở trang.
 
-## Thêm trò chơi mới
-Mở `public/js/games.js` và thêm một phần tử vào mảng `GAMES` có hàm `play()`.
+## Góc giải trí
+- **Hiểu nhau bao nhiêu?:** mỗi người tự ra câu đố về mình (tối đa 50 câu), người kia đoán mỗi câu một lần. Server chỉ gửi đáp án và lời nhắn sau khi đã đoán, nên mở F12 cũng không xem trước được.
+- **Vòng quay hẹn hò:** danh sách chỗ chơi dùng chung cho cả hai, tối đa 12 chỗ. Quay xong bấm "Rủ … đi" là mở phiếu hẹn điền sẵn chỗ và giờ (19:00 thứ Bảy tới), sửa lại được trước khi gửi.
+- **Kỷ lục** của Lật thẻ và Hứng tim lưu trong máy, riêng từng người.
+
+### Thêm trò chơi mới
+Mở `public/js/games.js` và thêm một phần tử vào mảng `GAMES` có hàm `play()`. Chưa có `play()` thì thẻ hiện "Sắp ra mắt".

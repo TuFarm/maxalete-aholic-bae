@@ -43,6 +43,13 @@ const Api = {
   planUpdate(id, patch) { return this.request(`/api/plan/${id}`, { method: 'PATCH', body: patch }); },
   planDelete(id) { return this.request(`/api/plan/${id}`, { method: 'DELETE' }); },
   cheer() { return this.request('/api/cheer', { method: 'POST' }); },
+  quiz() { return this.request('/api/quiz'); },
+  quizAdd(body) { return this.request('/api/quiz', { method: 'POST', body }); },
+  quizGuess(id, pick) { return this.request(`/api/quiz/${id}/guess`, { method: 'POST', body: { pick } }); },
+  quizDelete(id) { return this.request(`/api/quiz/${id}`, { method: 'DELETE' }); },
+  ideas() { return this.request('/api/ideas'); },
+  ideaAdd(text) { return this.request('/api/ideas', { method: 'POST', body: { text } }); },
+  ideaDelete(id) { return this.request(`/api/ideas/${id}`, { method: 'DELETE' }); },
   async logout() {
     await this.request('/api/logout', { method: 'POST' }).catch(() => {});
     location.href = '/login';

@@ -525,6 +525,68 @@ async function together(env, who, body) {
   };
 }
 
+// ---------- Góc giải trí: câu đố về hai đứa, vòng quay hẹn hò ----------
+
+const QUIZ = { maxQuestion: 120, maxOption: 60, maxNote: 200, minOptions: 2, maxOptions: 4, maxPerAuthor: 50 };
+const IDEAS = { maxText: 40, max: 12 };
+
+// Người đoán không bao giờ nhận answer và note của câu chưa đoán (giống nội dung thư còn khoá)
+async function quizState(env, who) {
+  const { results } = await env.DB.prepare(
+    'SELECT id, author, question, options, answer, note, guess FROM quiz_questions ORDER BY id',
+  ).all();
+  const state = { waiting: [], guessed: [], mine: [] };
+  for (const { author, ...r } of results) {
+    const row = { ...r, options: JSON.parse(r.options) };
+    if (author === who) state.mine.push(row);
+    else if (row.guess === null) state.waiting.push({ id: row.id, question: row.question, options: row.options });
+    else state.guessed.push(row);
+  }
+  return state;
+}
+
+async function addQuiz(env, who, body) {
+  const question = cleanText(body?.question, QUIZ.maxQuestion, 'Câu hỏi');
+  if (!question) throw new HttpError(400, 'Câu hỏi còn trống nè');
+  if (!Array.isArray(body.options)) throw new HttpError(400, 'Thiếu các đáp án');
+  const options = body.options.map((o) => cleanText(o, QUIZ.maxOption, 'Mỗi đáp án'));
+  if (options.length < QUIZ.minOptions || options.length > QUIZ.maxOptions || options.some((o) => !o)) {
+    throw new HttpError(400, `Mỗi câu cần ${QUIZ.minOptions}–${QUIZ.maxOptions} đáp án`);
+  }
+  if (new Set(options.map((o) => o.toLowerCase())).size < options.length) throw new HttpError(400, 'Có hai đáp án giống nhau kìa');
+  const answer = body.answer;
+  if (!Number.isInteger(answer) || answer < 0 || answer >= options.length) throw new HttpError(400, 'Chưa chọn đáp án đúng');
+  const note = cleanText(body.note, QUIZ.maxNote, 'Lời nhắn') || null;
+  const mine = await env.DB.prepare('SELECT count(*) AS n FROM quiz_questions WHERE author = ?').bind(who).first();
+  if (mine.n >= QUIZ.maxPerAuthor) throw new HttpError(409, `Đã có ${QUIZ.maxPerAuthor} câu rồi, xoá bớt câu cũ rồi thêm nha`);
+  await env.DB.prepare('INSERT INTO quiz_questions (author, question, options, answer, note, created_at) VALUES (?, ?, ?, ?, ?, ?)')
+    .bind(who, question, JSON.stringify(options), answer, note, Date.now()).run();
+}
+
+// Mỗi câu chỉ đoán một lần, tính lần đầu
+async function guessQuiz(env, who, id, pick) {
+  const row = await env.DB.prepare('SELECT options FROM quiz_questions WHERE id = ? AND author = ?').bind(id, peerOf(who)).first();
+  if (!row) throw new HttpError(404, 'Câu này vừa bị xoá mất rồi');
+  if (!Number.isInteger(pick) || pick < 0 || pick >= JSON.parse(row.options).length) throw new HttpError(400, 'Đáp án không hợp lệ');
+  const { meta } = await env.DB.prepare('UPDATE quiz_questions SET guess = ?, guessed_at = ? WHERE id = ? AND guess IS NULL')
+    .bind(pick, Date.now(), id).run();
+  if (!meta.changes) throw new HttpError(409, 'Câu này đoán rồi mà');
+}
+
+async function dateIdeas(env) {
+  const { results } = await env.DB.prepare('SELECT id, text FROM date_ideas ORDER BY id').all();
+  return results;
+}
+
+async function addDateIdea(env, body) {
+  const text = cleanText(body?.text, IDEAS.maxText, 'Tên chỗ chơi');
+  if (!text) throw new HttpError(400, 'Viết tên chỗ muốn đi vào nha');
+  const ideas = await dateIdeas(env);
+  if (ideas.length >= IDEAS.max) throw new HttpError(409, `Vòng quay chứa được ${IDEAS.max} chỗ thôi, xoá bớt rồi thêm nha`);
+  if (ideas.some((i) => i.text.toLowerCase() === text.toLowerCase())) throw new HttpError(409, 'Chỗ này có trên vòng quay rồi');
+  await env.DB.prepare('INSERT INTO date_ideas (text, created_at) VALUES (?, ?)').bind(text, Date.now()).run();
+}
+
 // ---------- API ----------
 
 async function handleApi(request, env, url, session) {
@@ -628,6 +690,34 @@ async function handleApi(request, env, url, session) {
   if (pathname === '/api/cheer' && method === 'POST') {
     await sendCheer(env, who);
     return json({ ok: true }, 201);
+  }
+
+  // ----- Góc giải trí (mỗi thao tác trả lại toàn bộ danh sách mới) -----
+  if (pathname === '/api/quiz' && method === 'GET') {
+    return json(await quizState(env, who));
+  }
+  if (pathname === '/api/quiz' && method === 'POST') {
+    await addQuiz(env, who, await readJson(request));
+    return json(await quizState(env, who), 201);
+  }
+  if ((m = pathname.match(/^\/api\/quiz\/(\d+)\/guess$/)) && method === 'POST') {
+    await guessQuiz(env, who, Number(m[1]), (await readJson(request))?.pick);
+    return json(await quizState(env, who));
+  }
+  if ((m = pathname.match(/^\/api\/quiz\/(\d+)$/)) && method === 'DELETE') {
+    await env.DB.prepare('DELETE FROM quiz_questions WHERE id = ? AND author = ?').bind(Number(m[1]), who).run();
+    return json(await quizState(env, who));
+  }
+  if (pathname === '/api/ideas' && method === 'GET') {
+    return json({ ideas: await dateIdeas(env) });
+  }
+  if (pathname === '/api/ideas' && method === 'POST') {
+    await addDateIdea(env, await readJson(request));
+    return json({ ideas: await dateIdeas(env) }, 201);
+  }
+  if ((m = pathname.match(/^\/api\/ideas\/(\d+)$/)) && method === 'DELETE') {
+    await env.DB.prepare('DELETE FROM date_ideas WHERE id = ?').bind(Number(m[1])).run();
+    return json({ ideas: await dateIdeas(env) });
   }
 
   // ----- Trò chuyện (cả hai cùng dùng; người gửi lấy từ phiên) -----
