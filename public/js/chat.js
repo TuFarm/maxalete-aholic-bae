@@ -334,7 +334,8 @@ const Chat = {
     this.scrollToEnd();
   },
 
-  openDateForm(card) {
+  // card = phiếu cũ cần đổi giờ; draft = { place, at } điền sẵn cho phiếu mới (từ Vòng quay hẹn hò)
+  openDateForm(card, draft) {
     const f = this.els.dateForm;
     this.rescheduleOf = card || null;
     f.reset();
@@ -343,13 +344,15 @@ const Chat = {
     f.querySelector('[type="submit"]').textContent = card ? 'Gửi giờ mới' : 'Gửi phiếu hẹn';
     const at = f.elements.at;
     at.min = ChatTime.local(Date.now());
-    if (card) {
-      f.elements.place.value = card.place;
-      f.elements.note.value = card.body || '';
-      at.value = ChatTime.local(card.at);
+    const fill = card || draft;
+    if (fill) {
+      f.elements.place.value = fill.place;
+      f.elements.note.value = fill.body || '';
+      at.value = ChatTime.local(fill.at);
     }
     f.hidden = false;
-    (card ? at : f.elements.place).focus();
+    // draft đến lúc ngăn kéo còn đang trượt vào: không để trình duyệt cuộn trang theo ô nhập
+    (fill ? at : f.elements.place).focus({ preventScroll: Boolean(draft) });
   },
 
   closeDateForm() {

@@ -16,6 +16,10 @@ public/              # Frontend (HTML/CSS/JS thuần)
   js/mailbox.js      # hộp thư, 60 giây kiểm tra thư mới một lần
   js/chat.js         # trò chuyện + phiếu hẹn (ngăn kéo bên phải / tab Trò chuyện ở /admin)
   js/together.js     # học cùng nhau: người kia đang học tới đâu, kế hoạch tối nay, tim cổ vũ
+  js/games.js        # góc giải trí: danh sách trò chơi, Hũ lời yêu, Hứng tim
+  js/memory.js       # Lật thẻ cặp đôi
+  js/quiz.js         # Hiểu nhau bao nhiêu? (mỗi người ra câu đố về mình, người kia đoán)
+  js/wheel.js        # Vòng quay hẹn hò (quay trúng thì gửi phiếu hẹn luôn)
   js/admin.js        # gửi thư, xem đã đọc chưa, sửa cài đặt và nội dung
   ...
 src/index.js         # Backend Worker: API /api/*
@@ -88,13 +92,44 @@ Cloudflare có **Workers Builds**: nối repo GitHub vào Worker, mỗi lần pu
 4. Đặt **Deploy command** là `npm run deploy` để mỗi lần deploy đều tự áp dụng migration mới.
 5. Từ giờ chỉ cần `git push`, Cloudflare tự lo phần còn lại.
 
+Nhánh khác `main` (ví dụ khi mở PR) chỉ được build thành bản xem trước, không đụng tới trang thật. Bản này cố ý không nối với database và mật khẩu thật, nên chỉ hiện trang đăng nhập chứ chưa đăng nhập được.
+
 Nếu build báo lỗi:
 - Lỗi quyền ở bước migration: kiểm tra token của Builds có quyền sửa D1.
 - Lỗi khác tên: tên Worker trên dashboard phải khớp với `name` trong `wrangler.toml`.
+- Lỗi ``missing a `previews` block`` ở nhánh khác `main`: kiểm tra `wrangler.toml` còn mục `[previews]`.
 
 ## Thông báo trên điện thoại
 Thông báo hệ thống (khi em đang ở tab khác) chỉ chạy trên trình duyệt máy tính.
 Trên điện thoại, lời nhắc và thư mới hiện thành popup kèm chuông khi đang mở trang.
 
-## Thêm trò chơi mới
-Mở `public/js/games.js` và thêm một phần tử vào mảng `GAMES` có hàm `play()`.
+## Góc giải trí
+- **Hiểu nhau bao nhiêu?:** mỗi người tự ra câu đố về mình (tối đa 50 câu), người kia đoán mỗi câu một lần. Server chỉ gửi đáp án và lời nhắn sau khi đã đoán, nên mở F12 cũng không xem trước được.
+- **Vòng quay hẹn hò:** danh sách chỗ chơi dùng chung cho cả hai, tối đa 12 chỗ. Quay xong bấm "Rủ … đi" là mở phiếu hẹn điền sẵn chỗ và giờ (19:00 thứ Bảy tới), sửa lại được trước khi gửi.
+- **Kỷ lục** của Lật thẻ và Hứng tim lưu trong máy, riêng từng người.
+
+### Thêm trò chơi mới
+Mở `public/js/games.js` và thêm một phần tử vào mảng `GAMES` có hàm `play()`. Chưa có `play()` thì thẻ hiện "Sắp ra mắt".
+
+## Phát triển tiếp
+Các chức năng chưa làm, cái nên làm trước để trên. Cái nào cần bảng mới thì thêm file migration kế tiếp (từ `0006_`), chỉ thêm bảng/cột, không sửa bảng cũ.
+
+1. **Phiên học chung:** một người rủ, người kia nhận là hai đồng hồ chạy và nghỉ cùng lúc. Nghỉ cùng giờ thì mới nhắn tin, chơi với nhau được.
+   - Đã có: trạng thái đồng hồ của cả hai trong bảng `presence`, gửi và nhận ở `js/together.js`.
+   - Cần thêm: lời mời và giờ kết thúc phiên chung, lưu trên server.
+   - Lưu ý: trang hỏi server 15 giây một lần (60 giây khi ẩn tab), nên hai máy phải canh theo giờ server chứ không đợi nhận tin mới bấm chạy. Số phút học và nghỉ mỗi người tự cài, nên phiên chung phải theo cài đặt của một người, ví dụ người rủ.
+2. **Đếm ngược ngày thi, hạn nộp:** mỗi người ghi các ngày của mình, cả hai cùng thấy còn bao nhiêu ngày để cổ vũ hoặc dời hẹn.
+   - Đã có: dải "Sắp tới" có đếm ngược của phiếu hẹn (`js/chat.js`) để làm theo, và `vnDay()` tính ngày theo giờ Việt Nam.
+   - Cần thêm: bảng lưu của ai, tên, ngày; API thêm và xoá.
+3. **Phiếu thưởng:** người này viết sẵn phần thưởng (ví dụ một ly trà sữa), người kia học đủ số phút mới mở được.
+   - Đã có: số phút học hôm nay trong bảng `presence`, và cách giấu nội dung tới khi đủ điều kiện như thư có PIN và câu đố.
+   - Cần thêm: bảng phiếu. Muốn cộng dồn nhiều ngày thì cần thêm bảng số liệu ở mục 4.
+4. **Tổng kết tuần:** số phiên, số phút, số ly nước của cả hai trong tuần.
+   - Đã có: `Stats` trong `js/utils.js` giữ số liệu từng ngày, nhưng chỉ nằm trong máy của mỗi người. Bảng `presence` chỉ giữ số của hôm nay.
+   - Cần thêm: bảng số liệu theo ngày trên server. Số của các ngày cũ còn trong máy nên đẩy bù lên được một lần.
+5. **Nhật ký hẹn hò:** buổi hẹn đã chốt và đã qua thì thành một trang nhật ký, mỗi người ghi thêm một dòng.
+   - Đã có: phiếu hẹn `accepted` trong bảng `chats`, có sẵn chỗ, giờ và ghi chú.
+   - Cần thêm: bảng lưu dòng của mỗi người cho từng phiếu, và chỗ xem lại.
+6. **Mỗi tối một dòng:** mỗi người viết một câu về hôm nay, cả hai viết xong mới mở được của nhau.
+   - Đã có: cách giấu nội dung như câu đố, và `vnDay()` để tính ngày.
+   - Cần thêm: bảng lưu theo người và ngày, mỗi người một dòng mỗi ngày.

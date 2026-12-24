@@ -259,6 +259,190 @@ body.is-studying .games .card-head::after { content: "🔒 Học xong rồi chơ
   background: linear-gradient(180deg, var(--lav-soft), var(--pink-pale)); border: 2px dashed var(--line);
 }
 
+/* Khung chung cho các trò chơi trong popup: sticker nhỏ lại để nhường chỗ cho màn chơi */
+.modal-box:has(.mem-game, .wheel-game, .quiz) .modal-emoji { font-size: 44px; line-height: 1.2; }
+:is(.mem-game, .wheel-game, .quiz) :is(button, summary):focus-visible { outline: 3px solid #c43a66; outline-offset: 2px; }
+:is(.wheel-game, .quiz) input { caret-color: var(--pink-deep); }
+:is(.wheel-game, .quiz) input::placeholder { color: var(--ink-meta); opacity: 1; }
+.game .badge.is-new { background: var(--pink-soft); color: #b03058; }
+
+/* Mục gấp gọn: bấm để mở thêm phần ít dùng */
+.fold > summary {
+  width: fit-content; margin: 0 auto; padding: 6px 14px; border-radius: 999px; cursor: pointer; list-style: none;
+  font-size: 13px; font-weight: 700; background: var(--lav-soft); color: #6a4cc2; transition: background .2s;
+}
+.fold > summary::-webkit-details-marker { display: none; }
+.fold > summary::after {
+  content: ""; display: inline-block; width: 6px; height: 6px; margin: 0 1px 3px 9px;
+  border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform .2s;
+}
+.fold[open] > summary::after { transform: translateY(3px) rotate(-135deg); }
+.fold > summary:hover { background: #e0d5ff; }
+
+/* Lật thẻ cặp đôi */
+.mem-levels { margin-bottom: 12px; }
+/* Bảng kết quả nằm chồng lên bàn thẻ; câu nhắn dài hơn bàn thẻ thì khung cao thêm chứ không bị khuất */
+.mem-stage { display: grid; container-type: inline-size; width: min(100%, 44vh); margin: 0 auto; }
+.mem-stage > * { grid-area: 1 / 1; min-width: 0; }
+.mem-hud {
+  display: flex; justify-content: space-between; gap: 8px; width: min(100%, 44vh); margin: 0 auto 10px;
+  font-size: 14px; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums;
+}
+.mem-board { align-self: start; display: grid; grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr)); gap: 8px; }
+.mem-card {
+  aspect-ratio: 1; min-width: 0; padding: 0; border: 0; border-radius: 14px; background: none; cursor: pointer;
+  container-type: inline-size; transition: transform .2s;
+}
+@media (hover: hover) { .mem-card:not(.is-open):hover { transform: translateY(-3px) rotate(-2deg); } }
+.mem-card.is-open { cursor: default; }
+.mem-inner {
+  position: relative; display: block; width: 100%; height: 100%; transform-style: preserve-3d;
+  transform: perspective(500px) rotateY(0); transition: transform .42s cubic-bezier(.3, 1.4, .5, 1);
+}
+.mem-card.is-open .mem-inner { transform: perspective(500px) rotateY(180deg); }
+.mem-face {
+  position: absolute; inset: 0; display: grid; place-items: center; border-radius: 14px;
+  -webkit-backface-visibility: hidden; backface-visibility: hidden;
+}
+/* Lưng thẻ là một mẩu giấy vở có dòng kẻ và lề hồng */
+.mem-back {
+  border: 2px dashed #ffb3c8; font-size: 30px; font-size: 34cqw; box-shadow: 0 5px 12px -9px rgba(232, 77, 125, .6);
+  background:
+    linear-gradient(90deg, transparent 18%, #ffd0de 18%, #ffd0de calc(18% + 1.5px), transparent calc(18% + 1.5px)),
+    repeating-linear-gradient(#fffdfd 0 11px, #d9ecff 11px 12px);
+}
+.mem-front {
+  transform: rotateY(180deg); background: #fff; border: 2px solid var(--pink); font-size: 38px; font-size: 54cqw;
+}
+.mem-card.is-matched .mem-front { background: #fffbe6; border-color: #ffeaa0; }
+.mem-card.is-matched { animation: cheerPop .45s .25s cubic-bezier(.3, 1.6, .5, 1); }
+.mem-status { min-height: 1.55em; font-size: 14px; font-weight: 600; color: var(--ink-meta); }
+.mem-done {
+  position: relative; margin: -6px; padding: 12px; border-radius: 18px; background: rgba(255, 244, 247, .95);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+}
+.mem-done[hidden] { display: none; }
+.mem-game .mem-done p { margin: 0; font-family: var(--font-hand); line-height: 1.3; }
+.mem-done .mem-done-title { font-size: 28px; font-size: clamp(22px, 10.5cqw, 32px); color: var(--pink-deep); }
+.mem-done .mem-done-line { font-size: 20px; font-size: clamp(17px, 7.6cqw, 23px); }
+.mem-game .mem-done .love-note { margin-top: 12px; padding: 10px 16px; font-size: 20px; overflow-wrap: anywhere; }
+
+/* Vòng quay hẹn hò */
+.wheel-stage {
+  position: relative; width: min(100% - 16px, 320px, 38vh); aspect-ratio: 1; margin: 6px auto 0;
+  border-radius: 50%; box-shadow: var(--shadow); cursor: pointer;
+}
+.wheel-stage.is-spinning { cursor: default; }
+.wheel-disc { display: block; width: 100%; height: 100%; }
+.wheel-rim { fill: #fff; stroke: var(--pink); stroke-width: 2.5; stroke-dasharray: 7 6; }
+.wheel-slice { stroke: #fff; stroke-width: 3; stroke-linejoin: round; }
+.wheel-disc text { font-family: var(--font-hand); fill: var(--ink); }
+.wheel-hub {
+  position: absolute; top: 50%; left: 50%; width: 18%; aspect-ratio: 1; transform: translate(-50%, -50%);
+  display: grid; place-items: center; border-radius: 50%; background: #fff; border: 2px dashed var(--line); font-size: 24px;
+}
+.wheel-pointer {
+  position: absolute; top: 50%; right: -18px; width: 36px; height: 32px; transform: translateY(-50%);
+  fill: var(--pink-deep); stroke: #fff; stroke-width: 2.5; filter: drop-shadow(0 4px 5px rgba(232, 77, 125, .45));
+}
+.love-note.wheel-note {
+  min-height: 112px; margin: 14px auto 16px; padding: 12px 18px; display: grid; place-content: center; justify-items: center; gap: 6px;
+}
+.wheel-game .wheel-note p { margin: 0; line-height: 1.3; overflow-wrap: anywhere; }
+.wheel-note b { color: #b03058; font-weight: 400; }
+.wheel-note .btn { font-family: var(--font); font-size: 15px; }
+.modal-actions .btn[aria-disabled="true"] { opacity: .55; cursor: default; transform: none; box-shadow: none; }
+.idea-list { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 12px 0 0; padding: 0; }
+.idea {
+  display: inline-flex; align-items: center; gap: 2px; max-width: 100%; padding: 2px 3px 2px 12px;
+  border: 2px solid var(--line); border-radius: 999px; background: #fff; font-size: 13px; font-weight: 600;
+}
+.idea span { min-width: 0; overflow-wrap: anywhere; text-align: left; }
+.idea-del {
+  flex: none; width: 28px; height: 28px; border: 0; border-radius: 50%; background: transparent; color: var(--ink-meta);
+  font-size: 12px; cursor: pointer; transition: background .2s;
+}
+.idea-del:hover { background: #ffd3e1; }
+
+/* Hiểu nhau bao nhiêu? */
+.quiz { text-align: left; }
+.quiz-tabs { margin-bottom: 14px; }
+.quiz-panel[hidden] { display: none; }
+.quiz-count { font-size: 13px; font-weight: 600; color: var(--ink-meta); text-align: center; }
+/* Câu hỏi viết trên giấy của người ra đề: anh giấy note, em giấy hồng (như trong khung trò chuyện) */
+.quiz .quiz-question {
+  margin: 8px 0 18px; padding: 16px 18px; border-radius: 8px; transform: rotate(-.6deg); overflow-wrap: anywhere;
+  font-family: var(--font-hand); font-size: 25px; line-height: 1.25; text-align: center;
+  box-shadow: 0 6px 14px -8px rgba(0, 0, 0, .25);
+}
+.quiz-question.from-anh { background: #fffbe6; border: 1.5px solid #ffeaa0; }
+.quiz-question.from-em { background: var(--pink-soft); border: 1.5px solid var(--line); }
+.quiz-options { display: grid; gap: 8px; }
+.quiz-option {
+  position: relative; padding: 11px 44px 11px 18px; border: 2px solid var(--line); border-radius: 22px; background: #fff; color: var(--ink);
+  font-weight: 600; text-align: left; overflow-wrap: anywhere; cursor: pointer; transition: border-color .2s, background .2s, transform .15s;
+}
+.quiz-option:not(:disabled):hover { border-color: var(--pink); background: var(--pink-pale); }
+.quiz-option:not(:disabled):active { transform: scale(.97); }
+.quiz-option.is-picked { border-color: var(--pink); background: var(--pink-pale); }
+.quiz-options.is-busy .quiz-option { cursor: default; pointer-events: none; }
+.quiz-option:disabled { cursor: default; color: var(--ink-meta); }
+.quiz-option.is-right { border-color: var(--pink-deep); background: var(--pink-soft); color: var(--ink); font-weight: 700; animation: cheerPop .45s cubic-bezier(.3, 1.6, .5, 1); }
+.quiz-option.is-right::after {
+  content: ""; position: absolute; right: 21px; top: 50%; width: 7px; height: 14px; margin-top: -10px;
+  border: solid var(--pink-deep); border-width: 0 3px 3px 0; transform: rotate(45deg);
+}
+.quiz-option.is-wrong { border-style: dashed; text-decoration: line-through; text-decoration-color: var(--pink); text-decoration-thickness: 2px; }
+.quiz .quiz-verdict { margin: 16px 0 0; font-family: var(--font-hand); font-size: 23px; line-height: 1.3; text-align: center; overflow-wrap: anywhere; }
+.quiz .quiz-note { margin: 12px auto 0; font-size: 21px; line-height: 1.35; text-align: center; overflow-wrap: anywhere; }
+.quiz-next { display: block; margin: 18px auto 0; scroll-margin: 24px; }
+.quiz-panel > .quiz-empty { margin: 10px 0 14px; text-align: center; }
+.quiz-empty + .btn { display: block; margin: 0 auto; }
+.quiz .quiz-score { margin: 10px 0 4px; font-family: var(--font-hand); font-size: 28px; line-height: 1.25; color: var(--pink-deep); text-align: center; }
+.quiz .quiz-remark { margin: 0 0 16px; text-align: center; }
+.quiz .quiz-hint { margin: 0 0 14px; text-align: center; color: var(--ink-meta); }
+
+.quiz-form { display: grid; gap: 14px; margin-top: 14px; }
+.quiz-form label { display: grid; gap: 4px; font-size: 13px; font-weight: 600; }
+.quiz-form :is(select, input:not([type="radio"])) {
+  width: 100%; min-width: 0; border: 2px solid var(--line); border-radius: 14px; background-color: #fff; padding: 9px 12px;
+  font: 500 16px/1.4 var(--font); color: var(--ink); outline: none; transition: border-color .2s, background-color .2s;
+}
+.quiz-form :is(select, input:not([type="radio"])):focus { border-color: var(--pink); }
+.quiz-form select {
+  appearance: none; -webkit-appearance: none; padding-right: 38px; cursor: pointer; text-overflow: ellipsis;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='m1.500 1.500 4.500 4.500 4.500-4.500' fill='none' stroke='%23c43a66' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 14px center; background-size: 12px;
+}
+.quiz-form fieldset { display: grid; gap: 8px; margin: 0; padding: 0; border: 0; min-width: 0; }
+.quiz-form legend { margin-bottom: 4px; padding: 0; font-size: 13px; font-weight: 600; }
+.quiz-row { display: flex; align-items: center; gap: 10px; }
+/* Chấm đáp án đúng: vòng tròn cùng kiểu với ô tick ở Kế hoạch tối nay */
+.quiz-row input[type="radio"] {
+  appearance: none; -webkit-appearance: none; position: relative; flex: none; width: 24px; height: 24px; margin: 0;
+  border: 2px solid var(--pink); border-radius: 50%; background: #fff; cursor: pointer; transition: background .2s, transform .15s;
+}
+.quiz-row input[type="radio"]:active { transform: scale(.9); }
+.quiz-row input[type="radio"]:checked { background: var(--pink-deep); border-color: var(--pink-deep); }
+.quiz-row input[type="radio"]:checked::after {
+  content: ""; position: absolute; left: 7px; top: 3px; width: 5px; height: 10px;
+  border: solid #fff; border-width: 0 2.5px 2.5px 0; transform: rotate(45deg);
+}
+.quiz-row:has(:checked) input[name="option"] { border-color: var(--pink-deep); background-color: var(--pink-pale); }
+.quiz-row input[type="radio"]:focus-visible { outline: 3px solid #c43a66; outline-offset: 2px; }
+.quiz .quiz-error { margin: 0; font-size: 13px; font-weight: 700; color: #c43a66; }
+.quiz-error:empty { display: none; }
+.quiz-form .btn { justify-self: center; }
+.quiz .quiz-tally { margin: 20px 0 0; font-family: var(--font-hand); font-size: 22px; line-height: 1.3; color: var(--pink-deep); text-align: center; }
+.quiz-list { list-style: none; display: grid; gap: 8px; margin: 14px 0 0; padding: 0; }
+.quiz-item { position: relative; padding: 10px 14px; border-radius: 14px; background: var(--pink-pale); overflow-wrap: anywhere; }
+.quiz-item:has(.tiny-del) { padding-right: 60px; }
+.quiz .quiz-item p { margin: 0; line-height: 1.4; }
+.quiz .quiz-item-q { font-weight: 700; }
+.quiz-item-a { font-size: 14px; }
+.quiz-item small { font-size: 13px; font-weight: 600; color: var(--ink-meta); }
+.quiz-item .tiny-del { position: absolute; top: 10px; right: 10px; }
+
 .footer { text-align: center; color: var(--ink-soft); font-family: var(--font-hand); font-size: 20px; padding: 30px 0 10px; }
 
 /* ---------- Modal ---------- */
@@ -291,7 +475,7 @@ body.is-studying .games .card-head::after { content: "🔒 Học xong rồi chơ
 .settings input[type="checkbox"] { accent-color: var(--pink); width: 18px; height: 18px; }
 
 /* ---------- Toast ---------- */
-.toasts { position: fixed; right: 16px; bottom: 16px; z-index: 60; display: grid; gap: 8px; }
+.toasts { position: fixed; right: 16px; bottom: 16px; z-index: 60; display: grid; gap: 8px; pointer-events: none; }
 .toast {
   background: #fff; border-left: 6px solid var(--pink); border-radius: 14px; padding: 12px 16px;
   box-shadow: var(--shadow); font-weight: 600; max-width: 320px; animation: slideIn .4s ease;

@@ -168,8 +168,9 @@ function toast(message, ms = 4000) {
   box.appendChild(el);
   setTimeout(() => {
     el.classList.add('out');
-    el.addEventListener('animationend', () => el.remove(), { once: true });
+    setTimeout(() => el.remove(), 400); // bằng .toast.out; không chờ animationend vì máy giảm chuyển động không có
   }, ms);
+  return el;
 }
 
 // Câu cổ vũ / hũ lời yêu do người kia viết cho mình, nhạc mẫu chung.

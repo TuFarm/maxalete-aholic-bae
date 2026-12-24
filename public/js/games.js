@@ -26,8 +26,20 @@ const GAMES = [
       });
     },
   },
-  { id: 'memory', emoji: '🃏', name: 'Lật thẻ cặp đôi', desc: 'Tìm các cặp hình giống nhau' },
-  { id: 'quiz', emoji: '💭', name: 'Hiểu nhau bao nhiêu?', desc: 'Câu đố về hai đứa mình' },
+  {
+    id: 'memory',
+    emoji: '🃏',
+    name: 'Lật thẻ cặp đôi',
+    desc: 'Tìm các cặp giống nhau, riêng 🐰 đi tìm 🐻',
+    play() { MemoryGame.open(); },
+  },
+  {
+    id: 'quiz',
+    emoji: '💭',
+    name: 'Hiểu nhau bao nhiêu?',
+    desc: 'Câu đố về hai đứa mình',
+    play() { Quiz.open(); },
+  },
   {
     id: 'catch',
     emoji: '🧺',
@@ -35,8 +47,17 @@ const GAMES = [
     desc: 'Hứng thật nhiều trái tim rơi',
     play() { CatchHearts.open(); },
   },
-  { id: 'wheel', emoji: '🎡', name: 'Vòng quay hẹn hò', desc: 'Quay xem cuối tuần đi đâu' },
+  {
+    id: 'wheel',
+    emoji: '🎡',
+    name: 'Vòng quay hẹn hò',
+    desc: 'Quay xem cuối tuần đi đâu',
+    play() { Wheel.open(); },
+  },
 ];
+
+// Màn chơi còn đang hiện không (popup có thể đã đóng hoặc bị popup khác thay chỗ)
+const onScreen = (node) => Boolean(node?.isConnected) && !document.getElementById('modal').hidden;
 
 const Games = {
   init() {
@@ -47,8 +68,17 @@ const Games = {
       card.innerHTML = `<span class="game-emoji">${g.emoji}</span><h3>${g.name}</h3><p>${g.desc}</p>`
         + `<span class="badge">${g.play ? 'Chơi ngay ✨' : 'Sắp ra mắt 💕'}</span>`;
       if (g.play) card.addEventListener('click', () => g.play());
+      card.dataset.game = g.id;
       grid.appendChild(card);
     });
+    document.getElementById('gameChip').textContent = `${GAMES.filter((g) => g.play).length} trò cho giờ nghỉ`;
+  },
+
+  // Đổi nhãn trên thẻ trò chơi, VD có câu đố đang chờ; để trống thì về nhãn mặc định
+  setBadge(id, text) {
+    const badge = document.querySelector(`#gameGrid [data-game="${id}"] .badge`);
+    badge.textContent = text || 'Chơi ngay ✨';
+    badge.classList.toggle('is-new', Boolean(text));
   },
 };
 
