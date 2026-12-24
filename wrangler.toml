@@ -13,3 +13,7 @@ binding = "DB"
 database_name = "goc-hoc-db"
 database_id = "037480f8-5177-4b1e-ab96-cfb3d323b117"
 migrations_dir = "migrations"
+
+# Bản xem trước của nhánh khác main (Cloudflare chạy `npx wrangler preview`), thiếu mục này là build lỗi.
+# Cố ý để trống: đừng trỏ "DB" vào database thật, không thì bản xem trước sẽ ghi vào dữ liệu thật.
+[previews]

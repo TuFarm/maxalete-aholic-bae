@@ -92,9 +92,12 @@ Cloudflare có **Workers Builds**: nối repo GitHub vào Worker, mỗi lần pu
 4. Đặt **Deploy command** là `npm run deploy` để mỗi lần deploy đều tự áp dụng migration mới.
 5. Từ giờ chỉ cần `git push`, Cloudflare tự lo phần còn lại.
 
+Nhánh khác `main` (ví dụ khi mở PR) chỉ được build thành bản xem trước, không đụng tới trang thật. Bản này cố ý không nối với database và mật khẩu thật, nên chỉ hiện trang đăng nhập chứ chưa đăng nhập được.
+
 Nếu build báo lỗi:
 - Lỗi quyền ở bước migration: kiểm tra token của Builds có quyền sửa D1.
 - Lỗi khác tên: tên Worker trên dashboard phải khớp với `name` trong `wrangler.toml`.
+- Lỗi ``missing a `previews` block`` ở nhánh khác `main`: kiểm tra `wrangler.toml` còn mục `[previews]`.
 
 ## Thông báo trên điện thoại
 Thông báo hệ thống (khi em đang ở tab khác) chỉ chạy trên trình duyệt máy tính.
