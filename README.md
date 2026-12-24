@@ -107,3 +107,26 @@ Trên điện thoại, lời nhắc và thư mới hiện thành popup kèm chu�
 
 ### Thêm trò chơi mới
 Mở `public/js/games.js` và thêm một phần tử vào mảng `GAMES` có hàm `play()`. Chưa có `play()` thì thẻ hiện "Sắp ra mắt".
+
+## Phát triển tiếp
+Các chức năng chưa làm, cái nên làm trước để trên. Cái nào cần bảng mới thì thêm file migration kế tiếp (từ `0006_`), chỉ thêm bảng/cột, không sửa bảng cũ.
+
+1. **Phiên học chung:** một người rủ, người kia nhận là hai đồng hồ chạy và nghỉ cùng lúc. Nghỉ cùng giờ thì mới nhắn tin, chơi với nhau được.
+   - Đã có: trạng thái đồng hồ của cả hai trong bảng `presence`, gửi và nhận ở `js/together.js`.
+   - Cần thêm: lời mời và giờ kết thúc phiên chung, lưu trên server.
+   - Lưu ý: trang hỏi server 15 giây một lần (60 giây khi ẩn tab), nên hai máy phải canh theo giờ server chứ không đợi nhận tin mới bấm chạy. Số phút học và nghỉ mỗi người tự cài, nên phiên chung phải theo cài đặt của một người, ví dụ người rủ.
+2. **Đếm ngược ngày thi, hạn nộp:** mỗi người ghi các ngày của mình, cả hai cùng thấy còn bao nhiêu ngày để cổ vũ hoặc dời hẹn.
+   - Đã có: dải "Sắp tới" có đếm ngược của phiếu hẹn (`js/chat.js`) để làm theo, và `vnDay()` tính ngày theo giờ Việt Nam.
+   - Cần thêm: bảng lưu của ai, tên, ngày; API thêm và xoá.
+3. **Phiếu thưởng:** người này viết sẵn phần thưởng (ví dụ một ly trà sữa), người kia học đủ số phút mới mở được.
+   - Đã có: số phút học hôm nay trong bảng `presence`, và cách giấu nội dung tới khi đủ điều kiện như thư có PIN và câu đố.
+   - Cần thêm: bảng phiếu. Muốn cộng dồn nhiều ngày thì cần thêm bảng số liệu ở mục 4.
+4. **Tổng kết tuần:** số phiên, số phút, số ly nước của cả hai trong tuần.
+   - Đã có: `Stats` trong `js/utils.js` giữ số liệu từng ngày, nhưng chỉ nằm trong máy của mỗi người. Bảng `presence` chỉ giữ số của hôm nay.
+   - Cần thêm: bảng số liệu theo ngày trên server. Số của các ngày cũ còn trong máy nên đẩy bù lên được một lần.
+5. **Nhật ký hẹn hò:** buổi hẹn đã chốt và đã qua thì thành một trang nhật ký, mỗi người ghi thêm một dòng.
+   - Đã có: phiếu hẹn `accepted` trong bảng `chats`, có sẵn chỗ, giờ và ghi chú.
+   - Cần thêm: bảng lưu dòng của mỗi người cho từng phiếu, và chỗ xem lại.
+6. **Mỗi tối một dòng:** mỗi người viết một câu về hôm nay, cả hai viết xong mới mở được của nhau.
+   - Đã có: cách giấu nội dung như câu đố, và `vnDay()` để tính ngày.
+   - Cần thêm: bảng lưu theo người và ngày, mỗi người một dòng mỗi ngày.
